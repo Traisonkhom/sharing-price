@@ -12,6 +12,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Thai:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style-ocr.css" />
   <link rel="manifest" href="manifest.webmanifest" />
   <link rel="icon" href="icon.svg" type="image/svg+xml" />
   <link rel="apple-touch-icon" href="apple-touch-icon.png" />
@@ -22,15 +23,24 @@
     <section class="intro"><div class="eyebrow"><span>GOOD FOOD, FAIR BILL</span><span class="eyebrow-line"></span></div><h1>จบมื้ออร่อย<br><em>แบบไม่ต้องเดา</em></h1><p>ใส่รายการ เลือกว่าใครกินอะไร แล้วรู้ยอดของแต่ละคนหลังหักส่วนลดทันที</p><div class="intro-note"><span class="note-icon">✳</span><span>หารตามรายการที่กิน<br><b>ส่วนลดแบ่งตามสัดส่วน</b></span></div><div class="scribble">แบ่งกัน<br>ง่ายนิดเดียว <span>↘</span></div></section>
     <section class="app-card">
       <div class="step-head"><div><div class="section-kicker">YOUR TABLE</div><h2>มาเริ่มหารบิลกัน</h2></div><button class="reset-btn" id="resetBtn" title="ล้างข้อมูลทั้งหมด">เริ่มใหม่ <span>↻</span></button></div>
-      <div class="receipt-row"><div class="receipt-icon">▤</div><div class="receipt-copy"><b>มีรูปใบเสร็จไหม?</b><span>ถ่ายใหม่หรือเลือกรูปจากเครื่องไว้ดูประกอบ</span></div><label class="upload-btn" for="receiptInput">＋ เพิ่มรูป</label><input type="file" id="receiptInput" accept="image/*" capture="environment" hidden></div>
+      <div class="receipt-row"><div class="receipt-icon">▤</div><div class="receipt-copy"><b>ถ่ายหรือเลือกรูปใบเสร็จ</b><span>ระบบอ่านเมนู ราคา และส่วนลดมาให้ตรวจ</span></div><label class="upload-btn" for="receiptInput">＋ สแกนบิล</label><input type="file" id="receiptInput" accept="image/*" capture="environment" hidden></div>
       <div id="photoPreview" class="photo-preview" hidden><img id="receiptImg" alt="รูปใบเสร็จ"><button id="removePhoto" class="remove-photo" aria-label="ลบรูป">×</button></div>
+      <div id="ocrStatus" class="ocr-status" role="status" hidden></div>
+      <section id="ocrReview" class="ocr-review" hidden>
+        <div class="ocr-review-head"><div><span class="section-kicker">CHECK THE RECEIPT</span><h3>ตรวจรายการจากใบเสร็จ</h3></div><span id="ocrItemCount" class="muted"></span></div>
+        <div id="ocrItems" class="ocr-items"></div>
+        <div class="ocr-discount-row"><span>ส่วนลดรวมที่อ่านได้</span><label class="discount-input"><span>฿</span><input id="ocrDiscount" type="number" min="0" step="0.01" placeholder="0"></label></div>
+        <details class="ocr-raw"><summary>ข้อความที่อ่านได้จากใบเสร็จ</summary><pre id="ocrRawText"></pre></details>
+        <div class="ocr-actions"><button id="discardOcr" type="button" class="discard-ocr">ยกเลิก</button><button id="importOcr" type="button" class="import-ocr">＋ ใช้รายการนี้</button></div>
+      </section>
       <div class="section-block people-block"><div class="section-title"><div><span class="number">01</span><h3>ใครมาบ้าง</h3></div><span class="muted" id="peopleCount">0 คน</span></div><div class="people-list" id="peopleList"></div><form class="inline-form" id="personForm"><span class="plus-sign">＋</span><input id="personName" placeholder="เพิ่มชื่อเพื่อน..." maxlength="24" autocomplete="off"><button type="submit">เพิ่มคน</button></form></div>
       <div class="section-block"><div class="section-title"><div><span class="number">02</span><h3>รายการในบิล</h3></div><span class="muted" id="itemCount">0 รายการ</span></div><div class="items-list" id="itemsList"></div><form class="item-form" id="itemForm"><input id="itemName" placeholder="ชื่อเมนู เช่น ข้าวผัด" maxlength="60" required><label class="price-input"><span>฿</span><input id="itemPrice" type="number" min="0.01" step="0.01" placeholder="ราคา" required></label><button type="submit" class="add-item">＋</button></form><div class="helper">กดชื่อคนใต้แต่ละเมนู เพื่อเลือกคนที่แชร์จานนี้</div></div>
       <div class="discount-row"><div><span class="discount-icon">％</span><div><b>ส่วนลดท้ายบิล</b><small>ระบบเฉลี่ยส่วนลดตามราคาที่แต่ละคนกิน</small></div></div><label class="discount-input"><span>฿</span><input id="discountInput" type="number" min="0" step="0.01" placeholder="0"></label></div>
-      <section class="total-section"><div class="total-head"><div><span class="number inverse">03</span><h3>สรุปยอด</h3></div><span class="total-hint">หลังหักส่วนลดแล้ว</span></div><div id="summary" class="summary"><div class="empty-state"><span>✳</span><b>เพิ่มคนและรายการเพื่อเริ่มหาร</b><small>ยอดของแต่ละคนจะแสดงตรงนี้</small></div></div><div class="grand-total"><span>ยอดสุทธิทั้งโต๊ะ</span><b id="grandTotal">฿0.00</b></div><button id="copyBtn" class="copy-btn" disabled><span>▣</span> คัดลอกสรุปไปส่งในแชต</button></section>
+      <section class="total-section"><div class="total-head"><div><span class="number inverse">03</span><h3>ยอดของแต่ละคน</h3></div><span class="total-hint">ก่อนลด − ส่วนลด = ยอดสุทธิ</span></div><div id="summary" class="summary"><div class="empty-state"><span>✳</span><b>เพิ่มคนและรายการเพื่อเริ่มหาร</b><small>ยอดของแต่ละคนจะแสดงตรงนี้</small></div></div><div class="grand-total"><span>ยอดสุทธิทั้งโต๊ะ</span><b id="grandTotal">฿0.00</b></div><button id="copyBtn" class="copy-btn" disabled><span>▣</span> คัดลอกสรุปไปส่งในแชต</button></section>
       <footer class="card-footer">ปัดเศษยอดรวมให้ตรงบิล · แบ่งส่วนลดตามสัดส่วนที่กิน</footer>
     </section>
   </main><div id="toast" class="toast" role="status"></div>
+  <script src="https://cdn.jsdelivr.net/npm/tesseract.js@5/dist/tesseract.min.js"></script>
   <script src="app.js"></script>
 </body>
 </html>
